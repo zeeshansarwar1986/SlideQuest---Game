@@ -19,7 +19,7 @@ const SOUNDS = {
 
 const SlideQuest = () => {
   // --- State ---
-  const [gameState, setGameState] = useState('menu'); // menu, playing, paused, levelComplete, gameOver, quiz, settings, howTo
+  const [gameState, setGameState] = useState('menu'); // menu, playing, paused, levelComplete, gameOver, quiz, settings, howTo, scores
   const [level, setLevel] = useState(1);
   const [gridSize, setGridSize] = useState(3);
   const [grid, setGrid] = useState([]);
@@ -169,6 +169,9 @@ const SlideQuest = () => {
       <div className="flex-col gap-4 mt-4">
         <button onClick={() => startLevel(level)} className="neon-btn w-full">
           <Play size={20} /> Play Level {level}
+        </button>
+        <button onClick={() => setGameState('scores')} className="neon-btn w-full">
+          <Trophy size={20} /> High Scores
         </button>
         <button onClick={() => setGameState('howTo')} className="neon-btn w-full">
           <Info size={20} /> How to Play
@@ -367,12 +370,38 @@ const SlideQuest = () => {
             <button onClick={() => setGameState('menu')} className="neon-btn border-accent text-accent w-full">Quit</button>
           </motion.div>
         )}
+        {gameState === 'scores' && (
+          <motion.div key="scores" className="glass p-8 w-80 flex-col gap-6">
+            <h2 className="text-2xl font-bold text-center">Top Scores</h2>
+            <div className="flex-col gap-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+              {Object.keys(bestScores).length > 0 ? (
+                Object.entries(bestScores).sort((a, b) => b[0] - a[0]).map(([lvl, data]) => (
+                  <div key={lvl} className="flex justify-between items-center glass p-3 text-sm">
+                    <span className="text-primary font-bold">Lvl {lvl}</span>
+                    <span>{data.time}s</span>
+                    <div className="flex text-warning">
+                      {[...Array(data.stars)].map((_, i) => <Trophy key={i} size={12} fill="currentColor"/>)}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-text-muted mt-4">No scores yet. Play now!</p>
+              )}
+            </div>
+            <button onClick={() => setGameState('menu')} className="neon-btn w-full">Back</button>
+          </motion.div>
+        )}
         {gameState === 'settings' && (
           <motion.div key="settings" className="glass p-8 w-80 flex-col gap-6">
             <h2 className="text-2xl font-bold text-center">Settings</h2>
-            <button onClick={() => setIsMuted(!isMuted)} className="flex items-center justify-between glass p-4">
-              Sound {isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}
-            </button>
+            <div className="flex-col gap-3">
+              <button onClick={() => setIsMuted(!isMuted)} className="flex items-center justify-between glass p-4 w-full">
+                Sound {isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}
+              </button>
+              <button onClick={() => setIsDarkMode(!isDarkMode)} className="flex items-center justify-between glass p-4 w-full">
+                {isDarkMode ? 'Dark Mode' : 'Colorful Mode'} {isDarkMode ? <Moon size={20}/> : <Sun size={20}/>}
+              </button>
+            </div>
             <button onClick={() => setGameState('menu')} className="neon-btn w-full">Back</button>
           </motion.div>
         )}
